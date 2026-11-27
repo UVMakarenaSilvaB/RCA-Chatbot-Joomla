@@ -78,6 +78,12 @@
 
             userPanel.style.display = "flex";
 
+            const loginOk = await initializeChat();
+            
+            if (!loginOk) {
+                return;
+            }
+
             accessPanel.style.display = "none";
 
             chatContent.style.display = "flex";
@@ -94,30 +100,94 @@
             return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         }
 
+        
+    /* =========================================================
+        RESTAURAR BOTÓN DE ACCESO
+    ========================================================= */        
+
+        function restoreAccessButton() {
+
+            accessButton.disabled = false;
+
+            accessButton.style.opacity = "1";
+
+            accessButton.style.cursor = "pointer";
+
+            accessButton.innerHTML = "Ingresar";
+        }
+
+    
+    /* =========================================================
+        CLICK VALIDACIÓN
+    ========================================================= */
         accessButton.addEventListener("click", async function () {
+            hideLoginError();
+           
+            accessButton.disabled = true;
+
+            accessButton.style.opacity = "0.7";
+
+            accessButton.style.cursor = "not-allowed";
+
+            accessButton.innerHTML = "⏳ Validando acceso...";
+            
             const email = emailInput.value.trim().toLowerCase();
+            try{
+                 if (!validateEmail(email)) {
 
+                showLoginError("Ingrese un correo electrónico válido.");
+                    return;
+                }
 
-            accessPanel.style.display = "none";
+                userEmail = email;
 
-            chatContent.style.display = "flex";
+                const loginOk = await initializeChat();
 
+                if (!loginOk) {
 
-            if (!validateEmail(email)) {
-                alert("Ingrese un correo electrónico válido.");
-                return;
+                    showLoginError("No fue posible autenticar el correo ingresado.");
+
+                    return;
+                
+                }
+
+                sessionStorage.setItem("rcaUserEmail", email);
+
+                accessPanel.style.display = "none";
+
+                chatContent.style.display = "flex";
+
+                currentUser.textContent = userEmail;
+
+                userPanel.style.display = "flex";
+            } finally {
+                restoreAccessButton();
             }
+           
 
-            userEmail = email;
-
-            sessionStorage.setItem("rcaUserEmail", email);
-
-            currentUser.textContent = userEmail;
-
-            userPanel.style.display = "flex";
-
-            await initializeChat();
         });
+
+    /* =========================================================
+        MOSTRAR ERROR DE LOGIN
+    ========================================================= */
+
+        function showLoginError(message) {
+
+            const error =
+                document.getElementById(
+                    "rca-login-error"
+                );
+
+            error.textContent = message;
+
+            error.style.display = "block";
+
+        }
+
+        function hideLoginError() {
+
+            document.getElementById("rca-login-error").style.display = "none";
+        }
 
     /* =========================================================
         LOGOUT
@@ -832,27 +902,30 @@
         ========================================================= */
         async function initializeChat() {
 
-            const loginOk = await loginRCA();
+            const loginOk =
+                await loginRCA();
 
             if (!loginOk) {
 
-                disableChatByLimit();
+                return false;
 
-                addBotMessage(
-                    "No fue posible autenticar el asistente en este momento."
-                );
-
-                return;
             }
 
             await refreshQueryCount();
 
             if (queryTotal >= queryLimit) {
+
                 disableChatByLimit();
+
             } else {
+
                 enableChat();
+
             }
-        }   
+
+            return true;
+
+        }
 
         /* =========================================================
             PREGUNTAS SUGERIDAS
