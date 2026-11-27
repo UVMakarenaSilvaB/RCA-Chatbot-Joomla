@@ -1,15 +1,21 @@
 <script>
     document.addEventListener("DOMContentLoaded", async function () {
-        /*
-        * Evita inicializar el chatbot más de una vez.
-        */
+
         if (window.__rcaChatInitialized) {
             return;
         }
 
         /* =========================================================
-        ELEMENTOS DEL MÓDULO
+            ELEMENTOS DEL MODULO
         ========================================================= */
+
+        const accessPanel = document.getElementById("rca-access-panel");
+
+        const chatContent = document.getElementById("rca-chat-content");
+        
+        const accessButton = document.getElementById("rca-access-button");
+        
+        const emailInput = document.getElementById("rca-user-email");
 
         const chatContainer = document.getElementById("rca-chat-wrapper");
 
@@ -23,54 +29,178 @@
 
         const messages = document.getElementById("rca-chat-messages");
 
-        if (!chatContainer || !chatRCA || !chatInterface || !input || !button || !messages) {
+        const initialMessagesHtml = messages.innerHTML;
+
+        const logoutButton = document.getElementById("rca-logout");
+
+        const userPanel = document.getElementById("rca-user-panel");
+
+        const currentUser = document.getElementById("rca-current-user");
+        
+
+        if (!accessPanel || !chatContent || !accessButton || !emailInput ||!chatContainer || !chatRCA || !chatInterface || !input || !button || !messages || !logoutButton || !userPanel || !currentUser) {
             return;
         }
 
         window.__rcaChatInitialized = true;
 
         /* =========================================================
-        URL BASE DE LAS APIS
+            URL BASE DE LAS APIS
         ========================================================= */
 
-        const baseUrl = "http://10.50.200.93:3145/apptui_academicos/";
+        const baseUrl = "https://controladorvotaciones.uv.cl/apptui_academicos/";
 
         /* =========================================================
-        ENDPOINTS
+            ENDPOINTS
         ========================================================= */
 
         const dailyCountUrl = baseUrl + "chatrca/daily-query-count"; //No requiere parámetros de entrada
 
         const queryRagUrl = baseUrl + "chatrca/query-rag"; //Sus parámetros son prompt y sessionId, ambos String.
 
+        const loginUrl = baseUrl + "acceso/accesoBotRCA" //Inicio de sesión, para generar token.
+
         /* =========================================================
-       ESTADO DE LA SESIÓN
+            ESTADO DE LA SESIÓN
        ========================================================= */
-        /*
-        * Token de autenticación generado mediante sesion/crear.
-        */
+
         let queryInProgress = false;
         let queryTotal = 0;
         let queryLimit = 10;
 
+        let authToken = null;
+        let sessionId = null;
+        let userEmail = sessionStorage.getItem("rcaUserEmail") || null;
+        
+        if (userEmail) {
 
-        /* =========================================================
-        SESSION ID PARA EL CHAT
-        ========================================================= */
+            currentUser.textContent = userEmail;
 
-        let sessionId = sessionStorage.getItem("rcaChatSessionId");
+            userPanel.style.display = "flex";
 
-        if (!sessionId) {
+            accessPanel.style.display = "none";
 
-            sessionId = String(Math.floor(100000000000000 + Math.random() * 900000000000000));
+            chatContent.style.display = "flex";
 
-            sessionStorage.setItem("rcaChatSessionId", sessionId);
+            initializeChat();
 
         }
+        
+        
+    /* =========================================================
+        VALIDAR CORREO
+    ========================================================= */
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        accessButton.addEventListener("click", async function () {
+            const email = emailInput.value.trim().toLowerCase();
+
+
+            accessPanel.style.display = "none";
+
+            chatContent.style.display = "flex";
+
+
+            if (!validateEmail(email)) {
+                alert("Ingrese un correo electrónico válido.");
+                return;
+            }
+
+            userEmail = email;
+
+            sessionStorage.setItem("rcaUserEmail", email);
+
+            currentUser.textContent = userEmail;
+
+            userPanel.style.display = "flex";
+
+            await initializeChat();
+        });
+
+    /* =========================================================
+        LOGOUT
+    ========================================================= */
+        logoutButton.addEventListener("click", function () {
+
+            sessionStorage.removeItem(
+                "rcaUserEmail"
+            );
+
+            userEmail = null;
+            authToken = null;
+            sessionId = null;
+
+            emailInput.value = "";
+
+            userPanel.style.display = "none";
+
+            accessPanel.style.display = "flex";
+
+            chatContent.style.display = "none";
+
+            messages.innerHTML = "";
+
+            resetChatUI();
+
+        });
+        document.getElementById("rca-access-button")
+
+    /* =========================================================
+        AUTENTICACIÓN RCA
+    ========================================================= */
+    async function loginRCA() {
+
+        try {
+
+            const response = await fetch(loginUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Authorization": authToken
+                },
+                body: new URLSearchParams({
+                    arg: JSON.stringify({
+                        email: userEmail,
+                        contrasena: "Ciduv2025@.",
+                    })
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Error HTTP " + response.status);
+            }
+            const result = await response.json();
+            
+            if (
+                !result ||
+                result.status !== "OK" ||
+                !result.data ||
+                !result.data.user ||
+                !result.data.token
+            ) {
+                console.error("Respuesta de autenticación inválida.", result);
+                throw new Error("Respuesta de autenticación inválida.");
+            }
+
+            authToken = result.data.token;
+            sessionId = result.data.user.rut;
+
+            return true;
+
+        } catch (error) {
+
+            authToken = null;
+            sessionId = null;
+
+            return false;
+        }
+    }
 
 
         /* =========================================================
-        IDENTIFICADOR DEL DISPOSITIVO
+            IDENTIFICADOR DEL DISPOSITIVO
         ========================================================= */
 
         let deviceId = sessionStorage.getItem( "rcaChatDeviceId");
@@ -91,7 +221,7 @@
 
 
         /* =========================================================
-        UTILIDADES
+            UTILIDADES
         ========================================================= */
 
         function escapeHtml(text) {
@@ -163,7 +293,17 @@
         }
 
         /* =========================================================
-        CONTADOR DE CONSULTAS
+            SCROLL AL ÚLTIMO MENSALE
+        ========================================================= */
+        function scrollMessagesToBottom() {
+
+            const messages = document.getElementById("rca-chat-messages");
+
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        /* =========================================================
+            CONTADOR DE CONSULTAS
         ========================================================= */
 
         function updateQueryCounter() {
@@ -227,7 +367,7 @@
             input.disabled = true;
             button.disabled = true;
 
-            input.placeholder = "Límite diario de consultas alcanzado";
+            input.placeholder = "Lí­mite diario de consultas alcanzado";
 
             button.style.background = "#b8b8b8";
 
@@ -259,7 +399,8 @@
                 {
                     method: "POST",
                     headers: {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "Authorization": authToken
                     }
                 }
                 );
@@ -271,10 +412,8 @@
 
                 const result = await readResponse(response);
 
-                console.log("Respuesta daily-query-count:", result);
-
                 if (responseIndicatesError(result)) {
-                    throw new Error("La API devolvió un estado distinto de OK.");
+                    throw new Error("La API devolviÃ³ un estado distinto de OK.");
                 }
                 const data = unwrapData(result);
                 if ( !data || typeof data.total === "undefined" || typeof data.limit === "undefined") {
@@ -297,18 +436,20 @@
 
             } catch (error) {
 
-                console.error("Error al consultar límite diario:", error);
+                console.error("Error al consultar lÃ­mite diario:", error);
+            // Permitir uso del chat aunque falle el contador
+                queryTotal = 0;
+                queryLimit = 10;
 
-                /*
-                * Ante un error del contador,
-                * no enviamos la consulta.
-                */
-                return false;
+                updateQueryCounter();
+                enableChat();
+
+                return true;
             }
         }
 
         /* =========================================================
-        MARKDOWN DE LAS RESPUESTAS
+            MARKDOWN DE LAS RESPUESTAS
         ========================================================= */
 
         function renderInlineMarkdown(text) {
@@ -404,7 +545,7 @@
         }
 
         /* =========================================================
-        AGREGAR MENSAJES AL CHAT (USUARIO)
+            AGREGAR MENSAJES AL CHAT (USUARIO)
         ========================================================= */
 
         function addUserMessage(text) {
@@ -468,10 +609,11 @@
 
             messages.appendChild(wrapper);
             messages.scrollTop = messages.scrollHeight;
+            scrollMessagesToBottom();
         }
 
         /* =========================================================
-        AGREGAR MENSAJES AL CHAT (BOT)
+            AGREGAR MENSAJES AL CHAT (BOT)
         ========================================================= */
 
         function addBotMessage(text) {
@@ -497,7 +639,7 @@
             avatar.style.width = "50px";
             avatar.style.height = "50px";
             avatar.style.borderRadius = "50%";
-            avatar.style.background = "#003c57";
+            avatar.style.background = "#144d7a";
             avatar.style.display = "flex";
             avatar.style.alignItems = "center";
             avatar.style.justifyContent = "center";
@@ -505,7 +647,7 @@
             avatar.style.flexShrink = "0";
             avatar.style.boxSizing = "border-box";
 
-            avatar.textContent = "🤖";
+            avatar.textContent = "💬";
 
         // Identificador
             const label = document.createElement("div");
@@ -549,10 +691,11 @@
 
             messages.appendChild(wrapper);
             messages.scrollTop = messages.scrollHeight;
+            scrollMessagesToBottom();
         }
 
         /* =========================================================
-        ENVIAR PREGUNTA A SERVICIO BOT RCA → n8n
+            ENVIAR PREGUNTA A SERVICIO BOT RCA -> n8n
         ========================================================= */
 
         async function sendMessage(customMessage = null) {
@@ -600,21 +743,26 @@
 
             queryInProgress = true;
             button.disabled = true;
-            button.innerText = "⏳";
+            button.innerText = "⌛";
 
             try {
 
+                if (authToken) {
+                    console.log("partes JWT:", authToken.split(".").length);
+                }
                 const response = await fetch(queryRagUrl,
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/x-www-form-urlencoded",
+                        "Authorization": authToken
                     },
 
                     body: new URLSearchParams({
                         arg: JSON.stringify({
                             prompt: message,
-                            sessionId: sessionId
+                            sessionId: sessionId,
+                            origen: "web_prueba"
                         })
                     })
                 }
@@ -626,20 +774,32 @@
                 /*
                 * query-rag devuelve texto plano.
                 */
-                let answer = await response.text();
+                let answerText = await response.text();
 
-                console.log("Respuesta query-rag original:", answer);
+                let answer = answerText;
 
-                if (!answer.trim()) {
-                    throw new Error("query-rag devolvió una respuesta vacía.");
+                try {
+
+                    const parsed = JSON.parse(answerText);
+
+                    if (parsed.respuesta) {
+                        answer = parsed.respuesta;
+                    }
+
+                } catch (e) {
+
+                    console.warn("La respuesta no es JSON:", e);
+
                 }
 
+                if (!answer.trim()) {
+                    throw new Error("query-rag devolvio una respuesta vaci­a.");
+                }
 
                 /*
                 * Respuesta del Bot, pasa al renderizado
                 */
-                console.log("Respuesta query-rag original:", answer);
-                ddBotMessage(answer);
+                addBotMessage(answer);
 
             } catch (error) {
 
@@ -660,7 +820,7 @@
                 } else {
                     disableChatByLimit();
                 }
-                button.innerText = "⏳";
+                button.innerText = "➜";
                 if (!button.disabled) {
                     input.focus();
                 }
@@ -668,9 +828,23 @@
         }
 
         /* =========================================================
-        INICIALIZA CHAT
+            INICIALIZA CHAT
         ========================================================= */
         async function initializeChat() {
+
+            const loginOk = await loginRCA();
+
+            if (!loginOk) {
+
+                disableChatByLimit();
+
+                addBotMessage(
+                    "No fue posible autenticar el asistente en este momento."
+                );
+
+                return;
+            }
+
             await refreshQueryCount();
 
             if (queryTotal >= queryLimit) {
@@ -678,26 +852,50 @@
             } else {
                 enableChat();
             }
-        }       
-        
+        }   
 
         /* =========================================================
-        PREGUNTAS SUGERIDAS
+            PREGUNTAS SUGERIDAS
         ========================================================= */
-        document
-        .querySelectorAll(".rca-chip")
-        .forEach(chip => {
+        function bindSuggestionEvents() {
+
+            document
+            .querySelectorAll(".rca-chip")
+            .forEach(chip => {
 
             chip.addEventListener("click", () => {
 
-                sendMessage(chip.dataset.question);
-            }
-            );
+                sendMessage(
+                    chip.dataset.question
+                );
 
-        });
+            });
+
+            });
+        }
 
         /* =========================================================
-        INICIALIZACIÓN
+            RESET UI DEL CHAT
+       ========================================================= */
+
+        function resetChatUI() {
+            messages.innerHTML = initialMessagesHtml;
+
+            input.value = "";
+
+            queryTotal = 0;
+            queryLimit = 10;
+
+            updateQueryCounter();
+
+            bindSuggestionEvents();
+        }
+
+
+        bindSuggestionEvents();
+
+        /* =========================================================
+            INICIALIZACION
         ========================================================= */
 
         // Eventos principales del chat
@@ -710,8 +908,7 @@
             });
 
             // Inicializar componente
-            updateQueryCounter();
+        updateQueryCounter();
 
-            await initializeChat();
     });
 </script>

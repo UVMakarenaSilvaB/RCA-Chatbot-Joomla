@@ -1,98 +1,165 @@
 <div id="rca-chat-wrapper">
-    <div id="rca-chatbot" style="width:min(70%,900px);min-height:650px;margin:40px auto;background:#f6f7f9;border-radius:24px;overflow:hidden;border:1px solid #e2e4e8;box-shadow:0 4px 16px rgba(0,0,0,.08);display:flex;flex-direction:column;">
+    <div id="rca-chatbot" style="width:min(70%,900px); height:650px; margin:40px auto; background:#f6f7f9; border-radius:24px; overflow:hidden; border:1px solid #e2e4e8; box-shadow:0 4px 16px rgba(0,0,0,.08); display:flex; flex-direction:column;">
 
         <!-- Header -->
-        <div style="display:flex;align-items:center;gap:16px;padding:24px;background:#f1f1f1;border-bottom:1px solid #e1e1e1;">
+        <div
+            style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                padding:24px;
+                background:#f1f1f1;
+                border-bottom:1px solid #e1e1e1;"
+        >
+            <div style="display:flex;align-items:center;gap:16px;">
+                <div style="width:48px;height:48px;border-radius:50%;background:#144d7a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;">
+                    💬
+                </div>
 
-            <div style="width:48px;height:48px;border-radius:50%;background:#144d7a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;">
-                💬
+                <div>
+                    <h2 style="margin:0;font-family:'Oswald',Arial,sans-serif;font-size:28px;color:#222;">
+                        Asistente RCA
+                    </h2>
+
+                    <span style="color:#777;font-family:'Oswald',Arial,sans-serif;font-size:16px;">
+                        Consultas sobre tu carga académica
+                    </span>
+                </div>
+
             </div>
+            <div id="rca-user-panel" style="
+                display:none;
+                align-items:center;
+                gap:12px;
+                font-family:'Oswald',Arial,sans-serif;"
+            >
 
-            <div>
-                <h2 style="margin:0;font-family:'Oswald',Arial,sans-serif;font-size:28px;color:#222;">
-                    Asistente RCA
-                </h2>
+                <span id="rca-current-user" style="
+                    color:#555;
+                    font-size:14px;"
+                ></span>
 
-                <span style="color:#777;font-family:'Oswald',Arial,sans-serif;font-size:16px;">
-                    Consultas sobre tu carga académica
-                </span>
+                <button id="rca-logout" type="button" style="
+                    border:none;
+                    background:none;
+                    color:#144d7a;
+                    cursor:pointer;
+                    font-weight:bold;
+                    font-size:14px;"
+                >
+                    Cerrar sesión
+                </button>
+
             </div>
 
         </div>
+            
 
         <!-- Interface -->
-        <div id="rca-chat-interface" style="flex:1;display:flex;flex-direction:column;">
+        <div id="rca-chat-interface" style="flex:1; display:flex; flex-direction:column; min-height:0;">
 
-            <!-- Messages -->
-            <div id="rca-chat-messages" style="flex:1;padding:30px;overflow-y:auto;">
+            <div id="rca-access-panel" style="flex:1; display:flex; align-items:center; justify-content:center; padding:40px; min-height: 0;">
 
-                <div style="background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:22px;max-width:650px;color:#333;line-height:1.5;font-family:'Oswald',Arial,sans-serif;font-size:14px;margin-bottom:30px;">
-                    Hola, puedo ayudarte a entender tu resumen RCA: tus horas basales, incrementales y cómo se calcula el total.
-                </div>
+                <div style="width:100%; max-width:550px; background:#fff; border:1px solid #e5e5e5; border-radius:18px; padding:35px; box-sizing:border-box;">
 
-                <div id="rca-suggestions" class="rca-suggestions">
+                    <div style="font-size:46px; text-align:center; margin-bottom:20px;">
+                        📧
+                    </div>
 
-                    <h3 style="color:#666;font-size:18px;margin-bottom:18px;font-family:'Oswald',Arial,sans-serif;">
-                        Preguntas sugeridas
+                    <h3 style="text-align:center; color:#003c57; margin-bottom:20px; font-family:'Oswald',Arial,sans-serif;">
+                        Acceso al ambiente de pruebas
                     </h3>
 
-                    <button
-                        class="rca-chip"
-                        data-question="¿Qué son las horas incrementales?"
-                        style="display:block;width:fit-content;margin-bottom:14px;padding:12px 24px;border-radius:999px;border:1px solid #cfcfcf;background:white;color:#234b69;font-family:'Oswald',Arial,sans-serif;font-size:16px;cursor:pointer;"
-                    >
-                        ¿Qué son las horas incrementales?
-                    </button>
+                    <p style="text-align:center; color:#666; margin-bottom:25px; line-height:1.6;">
+                        Este entorno ha sido habilitado para la evaluación y validación del chatbot RCA.
+                        Ingresa tu correo institucional para continuar y registrar la actividad de uso durante las pruebas.
+                    </p>
 
-                    <button
-                        class="rca-chip"
-                        data-question="¿Cómo se calcula mi total?"
-                        style="display:block;width:fit-content;margin-bottom:14px;padding:12px 24px;border-radius:999px;border:1px solid #cfcfcf;background:white;color:#234b69;font-family:'Oswald',Arial,sans-serif;font-size:16px;cursor:pointer;"
-                    >
-                        ¿Cómo se calcula mi total?
-                    </button>
+                    <label for="rca-user-email" style="display:block; margin-bottom:8px; font-weight:bold; color:#444;">
+                        Correo electrónico
+                    </label>
 
-                    <button
-                        class="rca-chip"
-                        data-question="¿Qué es el Artículo 13?"
-                        style="display:block;width:fit-content;margin-bottom:14px;padding:12px 24px;border-radius:999px;border:1px solid #cfcfcf;background:white;color:#234b69;font-family:'Oswald',Arial,sans-serif;font-size:16px;cursor:pointer;"
-                    >
-                        ¿Qué es el Artículo 13?
+                    <input id="rca-user-email" type="email" placeholder="Ingresa tu correo institucional" style="width:100%; box-sizing:border-box; padding:14px; border:1px solid #d0d0d0; border-radius:10px; margin-bottom:16px;"/>
+
+                    <button id="rca-access-button" style="width:100%; border:none; background:#003c57; color:#fff; padding:14px; border-radius:10px; cursor:pointer; font-weight:bold; display:block; ">
+                        Ingresar
                     </button>
 
                 </div>
-
             </div>
 
-            <!-- Footer -->
-            <div style="background:white;border-top:1px solid #dddddd;padding:16px 20px;">
+            <!-- Messages -->
+            <div id="rca-chat-content" style="display:none; flex:1; flex-direction:column; min-height:0;">
+                <div id="rca-chat-messages" style="flex:1; padding:30px; overflow-y:auto; min-height:0;;">
 
-                <div
-                    id="rca-query-counter"
-                    style="font-family:'Oswald',Arial,sans-serif;font-size:12px;color:#666;margin-bottom:12px;"
-                >
-                    Preguntas restantes: 10 de 10
+                    <div style="background:#fff;border:1px solid #e5e5e5;border-radius:18px;padding:22px;max-width:650px;color:#333;line-height:1.5;font-family:'Oswald',Arial,sans-serif;font-size:14px;margin-bottom:30px;">
+                        Hola, puedo ayudarte a entender tu resumen RCA: tus horas basales, incrementales y cómo se calcula el total.
+                    </div>
+
+                    <div id="rca-suggestions" class="rca-suggestions">
+
+                        <h3 style="color:#666;font-size:18px;margin-bottom:18px;font-family:'Oswald',Arial,sans-serif;">
+                            Preguntas sugeridas
+                        </h3>
+
+                        <button
+                            class="rca-chip"
+                            data-question="¿Qué son las horas incrementales?"
+                            style="display:block;width:fit-content;margin-bottom:14px;padding:12px 24px;border-radius:999px;border:1px solid #cfcfcf;background:white;color:#234b69;font-family:'Oswald',Arial,sans-serif;font-size:16px;cursor:pointer;"
+                        >
+                            ¿Qué son las horas incrementales?
+                        </button>
+
+                        <button
+                            class="rca-chip"
+                            data-question="¿Cómo se calcula mi total?"
+                            style="display:block;width:fit-content;margin-bottom:14px;padding:12px 24px;border-radius:999px;border:1px solid #cfcfcf;background:white;color:#234b69;font-family:'Oswald',Arial,sans-serif;font-size:16px;cursor:pointer;"
+                        >
+                            ¿Cómo se calcula mi total?
+                        </button>
+
+                        <button
+                            class="rca-chip"
+                            data-question="¿Qué es el Artículo 13?"
+                            style="display:block;width:fit-content;margin-bottom:14px;padding:12px 24px;border-radius:999px;border:1px solid #cfcfcf;background:white;color:#234b69;font-family:'Oswald',Arial,sans-serif;font-size:16px;cursor:pointer;"
+                        >
+                            ¿Qué es el Artículo 13?
+                        </button>
+
+                    </div>
+
                 </div>
+                <!-- Footer -->
+                <div style="background:white;border-top:1px solid #dddddd;padding:16px 20px;">
 
-                <div style="display:flex;gap:10px;">
-
-                    <input
-                        id="rca-chat-input"
-                        type="text"
-                        placeholder="Escribe tu consulta..."
-                        style="flex:1;border:1px solid #cfcfcf;border-radius:999px;padding:14px 18px;font-family:'Oswald',Arial,sans-serif;font-size:14px;"
-                    />
-
-                    <button
-                        id="rca-chat-send"
-                        style="width:54px;height:54px;border:none;border-radius:50%;background:#b8ccdc;color:white;font-size:20px;cursor:pointer;"
+                    <div
+                        id="rca-query-counter"
+                        style="font-family:'Oswald',Arial,sans-serif;font-size:12px;color:#666;margin-bottom:12px;"
                     >
-                        ➜
-                    </button>
+                        Preguntas restantes: 10 de 10
+                    </div>
+
+                    <div style="display:flex;gap:10px;">
+
+                        <input
+                            id="rca-chat-input"
+                            type="text"
+                            placeholder="Escribe tu consulta..."
+                            style="flex:1;border:1px solid #cfcfcf;border-radius:999px;padding:14px 18px;font-family:'Oswald',Arial,sans-serif;font-size:14px;"
+                        />
+
+                        <button
+                            id="rca-chat-send"
+                            style="width:54px;height:54px;border:none;border-radius:50%;background:#b8ccdc;color:white;font-size:20px;cursor:pointer;"
+                        >
+                            ➜
+                        </button>
+
+                    </div>
 
                 </div>
-
             </div>
+ 
 
         </div>
 
