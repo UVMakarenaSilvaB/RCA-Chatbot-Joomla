@@ -99,8 +99,86 @@ La plataforma no corresponde a la versión final del producto y su comportamient
 - Compatible con flujos de evaluación y pilotos controlados.
 
 ---
+## 6. Servicios Backend Integrados
 
-## 6. Estado
+La solución consume servicios backend destinados a la autenticación de usuarios, control de uso y procesamiento de consultas mediante inteligencia artificial. Todos los servicios son consumidos mediante solicitudes HTTP POST utilizando el encabezado:
+
+**Content-Type: application/x-www-form-urlencoded**
+
+### 6.1 Servicio de autenticación
+
+Permite validar las credenciales del usuario y obtener la información necesaria para establecer una sesión válida dentro del chatbot.
+
+- **Endpoint:** https://controladorvotaciones.uv.cl/apptui_academicos/loginUrl
+- **Método:** POST
+- **Parámetros de entrada:**
+  
+| Parámetro | Descripción |
+| :---------: | --------- | 
+| email | Correo electrónico del usuario. | 
+| contrasena | Contraseña institucional del usuario. | 
+
+- **Respuesta esperada:**
+    - Datos del usuario autenticado.
+    - Token de sesión utilizado en la interacción con los servicios protegidos.
+
+- **Uso en la aplicación:**
+
+  - Validación de acceso al chatbot.
+  - Recuperación de datos de identificación del usuario.
+  - Obtención de credenciales de sesión para consultas posteriores.
+
+### 6.2 Servicio de control de consultas diarias
+
+Permite conocer la cantidad de consultas efectuadas por el usuario durante la jornada y controlar el límite definido para el ambiente piloto.
+
+- **Endpoint:** https://controladorvotaciones.uv.cl/apptui_academicos/chatrca/daily-query-count
+- **Método:** POST
+- **Parámetros de entrada:** No requiere parámetros.
+
+- **Respuesta esperada:**
+    - Cantidad de consultas utilizadas durante el día.
+    - Límite máximo permitido (actualmente 10 consultas).
+
+- **Uso en la aplicación:**
+  - Actualización visual del contador de consultas.
+  - Bloqueo automático de nuevas consultas cuando se alcanza el límite permitido.
+  - Información preventiva para el usuario respecto de su disponibilidad diaria.
+
+### 6.3 Servicio de consulta RCA (Motor Conversacional)
+
+Permite enviar preguntas al asistente virtual RCA y obtener respuestas generadas a partir de la información disponible en el motor de consulta.
+
+- **Endpoint:** https://controladorvotaciones.uv.cl/apptui_academicos/chatrca/query-rag
+- **Método:** POST
+- **Parámetros de entrada:**
+  
+| Parámetro | Descripción |
+| :---------: | --------- | 
+| prompt | Consulta realizada por el usuario. | 
+| sessionId | Identificador del usuario autenticado (RUT). | 
+| origen | Identificador del canal consumidor. Para esta implementación debe enviarse el valor fijo web_prueba. | 
+
+- **Respuesta esperada:**
+    - Respuesta generada por el asistente virtual RCA.
+
+- **Uso en la aplicación:**
+  - Procesamiento de consultas realizadas desde la interfaz web.
+  - Obtención de respuestas sobre normativa, procedimientos y funcionalidades asociadas al Reporte de Compromiso Académico.
+  - Mantención de trazabilidad mediante el identificador de usuario y origen de consulta.
+
+### 5.4 Flujo de integración
+- El usuario ingresa sus credenciales.
+- El sistema consume el servicio de autenticación.
+- Si la autenticación es exitosa, se habilita la interfaz de conversación.
+- Se consulta el servicio de control de consultas para obtener la disponibilidad diaria.
+- Cada mensaje enviado por el usuario es procesado mediante el servicio query-rag.
+- La respuesta obtenida es presentada en la conversación.
+- El contador de consultas se actualiza dinámicamente durante la sesión.
+
+---
+
+## 7. Estado
 
 Versión piloto para evaluación funcional y validación de servicios.
 
