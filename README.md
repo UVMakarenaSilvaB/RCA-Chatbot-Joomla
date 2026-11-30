@@ -7,6 +7,9 @@ La solución contempla la implementación de un chatbot basado en inteligencia a
 
 Su propósito es servir como plataforma de validación y pruebas para servicios que, en su versión final, serán consumidos desde aplicaciones móviles y portales académicos institucionales de la Universidad de Valparaíso.
 
+### 1.1 Entorno de Pruebas
+https://ciduv.uv.cl/testing/ambiente-de-pruebas-chatbot-rca
+
 ---
 
 ## 2. Arquitectura de implementación
