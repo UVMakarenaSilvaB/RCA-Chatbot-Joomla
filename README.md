@@ -112,8 +112,7 @@ La solución consume servicios backend destinados a la autenticación de usuario
 
 Permite validar las credenciales del usuario y obtener la información necesaria para establecer una sesión válida dentro del chatbot.
 
-- **Endpoint:** https://controladorvotaciones.uv.cl/apptui_academicos/loginUrl
-- **Método:** POST
+- **Endpoint:** https://controladorvotaciones.uv.cl/apptui_academicos/acceso/accesoBotRCA
 - **Parámetros de entrada:**
   
 | Parámetro | Descripción |
