@@ -56,7 +56,7 @@
 
         const dailyCountUrl = baseUrl + "chatrca/daily-query-count"; //No requiere parámetros de entrada
 
-        const queryRagUrl = baseUrl + "chatrca/query-rag"; //Sus parámetros son prompt y sessionId, ambos String.
+        const queryRagUrl = baseUrl + "chatrca/query-rag"; //Sus parámetros son prompt, sessionId (RUT) y origen, todos String.
 
         const loginUrl = baseUrl + "acceso/accesoBotRCA" //Inicio de sesión, para generar token.
 
@@ -232,6 +232,7 @@
                 },
                 body: new URLSearchParams({
                     arg: JSON.stringify({
+
                         email: userEmail,
                         contrasena: "Ciduv2025@.",
                     })
@@ -831,9 +832,8 @@
                     body: new URLSearchParams({
                         arg: JSON.stringify({
                             prompt: message,
-                            sessionId: sessionId,
-                            origen: "web_prueba"
-                        })
+                            sessionId: sessionId, //Rut del usuario
+                            origen: "portal_academico" //prueba_web para Joomla y portal_academico para Portal académico
                     })
                 }
                 );
